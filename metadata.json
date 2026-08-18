@@ -1,0 +1,6 @@
+{
+  "name": "TacLegend",
+  "description": "Tactical aeronautical Terminal Area Chart legend, interactive symbology decoder, flight calculator, and pilot cockpit dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
