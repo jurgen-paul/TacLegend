@@ -47,11 +47,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.location.CockpitGpsCoordinateCard
+import com.example.location.TacLocationManager
 import com.example.model.AviationCatalog
 import com.example.model.TacSymbol
 import com.example.ui.calculator.TacticalCalculatorScreen
@@ -85,6 +88,9 @@ fun DashboardScreen(
   onLogoutToAuth: () -> Unit,
   modifier: Modifier = Modifier
 ) {
+  val context = LocalContext.current
+  val locationManager = remember { TacLocationManager(context) }
+
   val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
   val allUsers by viewModel.allUsers.collectAsStateWithLifecycle()
   val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
@@ -172,6 +178,7 @@ fun DashboardScreen(
         Crossfade(targetState = selectedTab, label = "TabCrossfade") { tab ->
           when (tab) {
             0 -> CockpitHudOverviewTab(
+              locationManager = locationManager,
               totalHours = totalHours,
               waypointsCount = savedWaypoints.size,
               flightLogsCount = flightLogs.size,
@@ -222,6 +229,7 @@ fun DashboardScreen(
 
 @Composable
 private fun CockpitHudOverviewTab(
+  locationManager: TacLocationManager,
   totalHours: Double,
   waypointsCount: Int,
   flightLogsCount: Int,
@@ -271,6 +279,16 @@ private fun CockpitHudOverviewTab(
         onClick = { onNavigateTab(1) }
       )
     }
+
+    // Live GPS Coordinates Card
+    SectionHeader(
+      title = "LIVE GPS POSITION & TELEMETRY",
+      subtitle = "Current aeronautical coordinates (DMS & decimal) & airspace boundary proximity"
+    )
+
+    CockpitGpsCoordinateCard(
+      locationManager = locationManager
+    )
 
     // Interactive TAC Map Radar
     SectionHeader(
